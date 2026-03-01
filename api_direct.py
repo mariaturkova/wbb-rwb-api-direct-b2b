@@ -18,17 +18,17 @@ def require_env(name: str) -> str:
 
 
 # НАСТРОЙКИ
-path = r"C:\Users\minih\OneDrive\Рабочий стол\Маша\wbb\api_direct"
+path = r"C:\Users\turkova.m\Desktop\Рабочая\stats"
 os.makedirs(path, exist_ok=True)
 
 REPORTS_URL = "https://api.direct.yandex.com/json/v5/reports"
 
 # Дата начала / конца
-dateS = datetime.strptime("2026-01-01", "%Y-%m-%d").date()
+dateS = datetime.strptime("2025-01-01", "%Y-%m-%d").date()
 dateE = date.today() - timedelta(days=1)
 
 # Имя итогового файла: WBB_PERF_YD + dateE
-filepath = os.path.join(path, f"WBB_PERF_YD_{dateE:%Y%m%d}.tsv")
+filepath = os.path.join(path, "WBB_PERF_YD.tsv")
 
 # ENV
 load_dotenv()
@@ -50,6 +50,11 @@ headers = {
 if client_login:
     headers["Client-Login"] = client_login
 
+# Фиксируем RequestId один раз на весь цикл ожидания отчета.
+# Иначе при каждом повторе API будет создавать новый отчет и он может "висеть" бесконечно.
+request_id = str(uuid.uuid4())
+headers["RequestId"] = request_id
+
 # BODY (как dict)
 payload = {
     "params": {
@@ -63,6 +68,7 @@ payload = {
             "CampaignName",
             "CampaignId",
             "CampaignType",
+            "AdGroupId",
             "AdGroupName",
             "AdId",
             "CampaignUrlPath",
@@ -87,7 +93,7 @@ payload = {
 
 session = requests.Session()
 
-max_attempts = 20  # чтобы не уйти в бесконечность, если что-то ломается
+max_attempts = 120  # чтобы не уйти в бесконечность, если что-то ломается
 attempt = 0
 req = None
 
@@ -102,7 +108,7 @@ while attempt < max_attempts:
         )
 
         req.encoding = "utf-8"
-        request_id = req.headers.get("RequestId")
+        response_request_id = req.headers.get("RequestId")
 
         if req.status_code == 200:
             print(f"Отчет создан успешно. RequestId: {request_id}")
@@ -166,5 +172,5 @@ if not req or req.status_code != 200:
 # ====== Запись TSV в нужный файл ======
 with open(filepath, "w", encoding="utf-8", newline="") as f:
     f.write(req.text)
-
+print()
 print(f"Результат записан в файл: {filepath}")
