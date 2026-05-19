@@ -24,11 +24,11 @@ os.makedirs(path, exist_ok=True)
 REPORTS_URL = "https://api.direct.yandex.com/json/v5/reports"
 
 # Дата начала / конца
-dateS = datetime.strptime("2025-01-01", "%Y-%m-%d").date()
+dateS = datetime.strptime("2026-05-01", "%Y-%m-%d").date()
 dateE = date.today() - timedelta(days=1)
 
 # Имя итогового файла: WBB_PERF_YD + dateE
-filepath = os.path.join(path, "WBB_PERF_YD.tsv")
+filepath = os.path.join(path, "WBB_RWD_PERF_YD_B2B.tsv")
 
 # ENV
 load_dotenv()
